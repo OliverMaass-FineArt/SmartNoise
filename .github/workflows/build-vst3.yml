@@ -1,0 +1,30 @@
+name: Build SlateSmartNoise VST3 (Windows 10)
+
+on:
+  push:
+  workflow_dispatch:
+
+jobs:
+  build-win10-vst3:
+    runs-on: windows-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup MSVC x64 Toolchain
+        uses: ilammy/msvc-dev-cmd@v1
+        with:
+          arch: x64
+
+      - name: Configure CMake (Ninja Release)
+        run: cmake -B build -G Ninja -DCMAKE_BUILD_TYPE=Release
+
+      - name: Compile Release VST3
+        run: cmake --build build --parallel
+
+      - name: Upload VST3 Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: SlateSmartNoise-Win10-VST3
+          path: build/*_artefacts/**/VST3/**
