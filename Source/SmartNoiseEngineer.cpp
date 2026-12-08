@@ -36,15 +36,15 @@ NoiseParameters SmartNoiseEngineer::computeOptimalParameters(
     const bool isHeavy = (config.presetIndex == 3);
 
     // 1. Reduction Depth scales smoothly with estimated noise floor severity (never over-crushes clean signals)
-    const float noiseSeverity = clampf((analysis.noiseFloorDb + 72.0f) / 30.0f, 0.0f, 1.0f);
-    target.reductionDb = clampf((11.0f + noiseSeverity * 15.0f + (isHeavy ? 4.0f : 0.0f)) * (0.4f + 0.6f * intensity),
-                                4.0f, 32.0f);
+    const float noiseSeverity = clampf((analysis.noiseFloorDb + 74.0f) / 26.0f, 0.0f, 1.0f);
+    target.reductionDb = clampf((12.0f + noiseSeverity * 16.0f + (isHeavy ? 4.0f : 0.0f)) * (0.45f + 0.55f * intensity),
+                                6.0f, 32.0f);
 
-    // 2. Sensitivity protects quiet harmonic tails when harmonicScore is high
-    target.sensitivity = clampf(0.85f + noiseSeverity * 0.45f - analysis.harmonicScore * 0.25f, 0.5f, 1.8f);
+    // 2. Sensitivity slightly > 1.0 suppresses random noise variance without cutting quiet harmonic tails
+    target.sensitivity = clampf(1.05f + noiseSeverity * 0.35f - analysis.harmonicScore * 0.18f, 0.7f, 1.85f);
 
     // 3. Tail Preserve: critical for Handpan ringing decays! Automatically rises on harmonic instruments
-    target.tailPreservePct = clampf((isHandpan ? 84.0f : 68.0f) + analysis.harmonicScore * 14.0f, 45.0f, 98.0f);
+    target.tailPreservePct = clampf((isHandpan ? 86.0f : 70.0f) + analysis.harmonicScore * 12.0f, 50.0f, 98.0f);
 
     // 4. 2D Spectral Smoothing: suppresses musical noise / watery chirping
     target.smoothingPct = clampf(64.0f + noiseSeverity * 22.0f + (isHandpan ? 8.0f : 0.0f), 40.0f, 95.0f);

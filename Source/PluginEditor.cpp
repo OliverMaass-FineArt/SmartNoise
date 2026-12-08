@@ -23,7 +23,7 @@ constexpr ParamMeta kNoiseKnobMeta[10] = {
 };
 }
 
-SlateSmartNoiseAudioProcessorEditor::SlateSmartNoiseAudioProcessorEditor(SlateSmartNoiseAudioProcessor& p)
+OMsSmartNoiseAudioProcessorEditor::OMsSmartNoiseAudioProcessorEditor(OMsSmartNoiseAudioProcessor& p)
     : AudioProcessorEditor(&p), processor(p), visualizer(p)
 {
     setLookAndFeel(&lookAndFeel);
@@ -81,12 +81,12 @@ SlateSmartNoiseAudioProcessorEditor::SlateSmartNoiseAudioProcessorEditor(SlateSm
     startTimerHz(20);
 }
 
-SlateSmartNoiseAudioProcessorEditor::~SlateSmartNoiseAudioProcessorEditor()
+OMsSmartNoiseAudioProcessorEditor::~OMsSmartNoiseAudioProcessorEditor()
 {
     setLookAndFeel(nullptr);
 }
 
-void SlateSmartNoiseAudioProcessorEditor::timerCallback()
+void OMsSmartNoiseAudioProcessorEditor::timerCallback()
 {
     const bool learning = processor.uiIsLearning.load();
     learnBtn.setButtonText(learning ? "Learning..." : "Learn Noise");
@@ -103,15 +103,15 @@ void SlateSmartNoiseAudioProcessorEditor::timerCallback()
     }
 }
 
-void SlateSmartNoiseAudioProcessorEditor::paint(juce::Graphics& g)
+void OMsSmartNoiseAudioProcessorEditor::paint(juce::Graphics& g)
 {
     g.fillAll(juce::Colour(slatedsp::AbletonLookAndFeel::kBgCanvas));
     g.setColour(juce::Colour(slatedsp::AbletonLookAndFeel::kTextPrimary));
     g.setFont(juce::FontOptions(15.0f, juce::Font::bold));
-    g.drawText("SlateSmartNoise", 16, 12, 220, 24, juce::Justification::centredLeft);
+    g.drawText("OMsSmartNoise", 16, 12, 220, 24, juce::Justification::centredLeft);
 }
 
-void SlateSmartNoiseAudioProcessorEditor::resized()
+void OMsSmartNoiseAudioProcessorEditor::resized()
 {
     auto area = getLocalBounds().reduced(14);
     auto topBar = area.removeFromTop(34);

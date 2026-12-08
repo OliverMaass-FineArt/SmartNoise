@@ -5,7 +5,7 @@
 namespace slatedsp
 {
 
-NoiseVisualizerComponent::NoiseVisualizerComponent(SlateSmartNoiseAudioProcessor& proc)
+NoiseVisualizerComponent::NoiseVisualizerComponent(OMsSmartNoiseAudioProcessor& proc)
     : processor(proc)
 {
     inBinsDb.fill(-84.0f);

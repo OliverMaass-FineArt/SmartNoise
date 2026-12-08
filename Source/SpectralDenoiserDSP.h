@@ -83,8 +83,12 @@ private:
     int ringPos = 0;
     int hopCounter = 0;
 
-    std::vector<float> fftWorkL;
-    std::vector<float> fftWorkR;
+    std::vector<juce::dsp::Complex<float>> fftInL, fftOutL;
+    std::vector<juce::dsp::Complex<float>> fftInR, fftOutR;
+    float invScaleMix = 1.0f / 4096.0f;
+    float invScaleLive = 1.0f / 1024.0f;
+    float fwdNormMix = 1.0f / 4096.0f;
+    float fwdNormLive = 1.0f / 1024.0f;
 
     // Per-bin spectral tracking arrays (up to 2049 bins)
     std::vector<float> noisePsd;
@@ -93,9 +97,11 @@ private:
     std::vector<float> prevGain;
     std::vector<float> currentGain;
     std::vector<float> curPower;
+    std::vector<float> smoothPower;
     std::vector<float> harmonicMask;
 
-    // Learn Noise capture state
+    // Learn Noise capture & min-tracker startup state
+    int settledFrames = 0;
     int learnTotalFrames = 64;
     int learnFramesRemaining = 0;
     bool hasManualProfile = false;

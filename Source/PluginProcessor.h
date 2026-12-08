@@ -5,11 +5,11 @@
 #include "SmartNoiseEngineer.h"
 #include <atomic>
 
-class SlateSmartNoiseAudioProcessor : public juce::AudioProcessor
+class OMsSmartNoiseAudioProcessor : public juce::AudioProcessor
 {
 public:
-    SlateSmartNoiseAudioProcessor();
-    ~SlateSmartNoiseAudioProcessor() override = default;
+    OMsSmartNoiseAudioProcessor();
+    ~OMsSmartNoiseAudioProcessor() override = default;
 
     void prepareToPlay(double sampleRate, int samplesPerBlock) override;
     void releaseResources() override;
@@ -55,5 +55,5 @@ private:
 
     void updateParameterFromEngineer(const juce::String& paramId, float value);
 
-    JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR(SlateSmartNoiseAudioProcessor)
+    JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR(OMsSmartNoiseAudioProcessor)
 };

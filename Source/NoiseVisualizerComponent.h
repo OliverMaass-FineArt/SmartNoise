@@ -11,14 +11,14 @@ namespace slatedsp
 class NoiseVisualizerComponent : public juce::Component, private juce::Timer
 {
 public:
-    explicit NoiseVisualizerComponent(SlateSmartNoiseAudioProcessor& proc);
+    explicit NoiseVisualizerComponent(OMsSmartNoiseAudioProcessor& proc);
     ~NoiseVisualizerComponent() override = default;
 
     void paint(juce::Graphics& g) override;
     void timerCallback() override;
 
 private:
-    SlateSmartNoiseAudioProcessor& processor;
+    OMsSmartNoiseAudioProcessor& processor;
 
     std::array<float, SpectralDenoiserDSP::kDisplayBins> inBinsDb {};
     std::array<float, SpectralDenoiserDSP::kDisplayBins> outBinsDb {};

@@ -7,18 +7,18 @@
 #include <array>
 #include <memory>
 
-class SlateSmartNoiseAudioProcessorEditor : public juce::AudioProcessorEditor, private juce::Timer
+class OMsSmartNoiseAudioProcessorEditor : public juce::AudioProcessorEditor, private juce::Timer
 {
 public:
-    explicit SlateSmartNoiseAudioProcessorEditor(SlateSmartNoiseAudioProcessor&);
-    ~SlateSmartNoiseAudioProcessorEditor() override;
+    explicit OMsSmartNoiseAudioProcessorEditor(OMsSmartNoiseAudioProcessor&);
+    ~OMsSmartNoiseAudioProcessorEditor() override;
 
     void paint(juce::Graphics&) override;
     void resized() override;
     void timerCallback() override;
 
 private:
-    SlateSmartNoiseAudioProcessor& processor;
+    OMsSmartNoiseAudioProcessor& processor;
     slatedsp::AbletonLookAndFeel lookAndFeel;
     slatedsp::NoiseVisualizerComponent visualizer;
 
@@ -39,5 +39,5 @@ private:
 
     std::array<KnobSlot, 10> knobs;
 
-    JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR(SlateSmartNoiseAudioProcessorEditor)
+    JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR(OMsSmartNoiseAudioProcessorEditor)
 };

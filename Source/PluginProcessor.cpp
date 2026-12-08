@@ -4,7 +4,7 @@
 #include <cmath>
 #include <vector>
 
-SlateSmartNoiseAudioProcessor::SlateSmartNoiseAudioProcessor()
+OMsSmartNoiseAudioProcessor::OMsSmartNoiseAudioProcessor()
     : AudioProcessor(BusesProperties()
                          .withInput("Input", juce::AudioChannelSet::stereo(), true)
                          .withOutput("Output", juce::AudioChannelSet::stereo(), true)),
@@ -12,7 +12,7 @@ SlateSmartNoiseAudioProcessor::SlateSmartNoiseAudioProcessor()
 {
 }
 
-juce::AudioProcessorValueTreeState::ParameterLayout SlateSmartNoiseAudioProcessor::createParameterLayout()
+juce::AudioProcessorValueTreeState::ParameterLayout OMsSmartNoiseAudioProcessor::createParameterLayout()
 {
     std::vector<std::unique_ptr<juce::RangedAudioParameter>> params;
 
@@ -48,7 +48,7 @@ juce::AudioProcessorValueTreeState::ParameterLayout SlateSmartNoiseAudioProcesso
     return { params.begin(), params.end() };
 }
 
-void SlateSmartNoiseAudioProcessor::prepareToPlay(double sampleRate, int /*samplesPerBlock*/)
+void OMsSmartNoiseAudioProcessor::prepareToPlay(double sampleRate, int /*samplesPerBlock*/)
 {
     const bool isMixHQ = (*apvts.getRawParameterValue("qualityMode") < 0.5f);
     denoiser.prepare(sampleRate, getTotalNumInputChannels());
@@ -57,29 +57,31 @@ void SlateSmartNoiseAudioProcessor::prepareToPlay(double sampleRate, int /*sampl
     setLatencySamples(denoiser.getLatencySamples());
 }
 
-void SlateSmartNoiseAudioProcessor::releaseResources()
+void OMsSmartNoiseAudioProcessor::releaseResources()
 {
     denoiser.reset();
     engineer.reset();
 }
 
-bool SlateSmartNoiseAudioProcessor::isBusesLayoutSupported(const BusesLayout& layouts) const
+bool OMsSmartNoiseAudioProcessor::isBusesLayoutSupported(const BusesLayout& layouts) const
 {
-    return layouts.getMainInputChannelSet() == juce::AudioChannelSet::stereo()
-        && layouts.getMainOutputChannelSet() == juce::AudioChannelSet::stereo();
+    const auto mainIn = layouts.getMainInputChannelSet();
+    const auto mainOut = layouts.getMainOutputChannelSet();
+    return mainIn == mainOut
+        && (mainIn == juce::AudioChannelSet::stereo() || mainIn == juce::AudioChannelSet::mono());
 }
 
-void SlateSmartNoiseAudioProcessor::updateParameterFromEngineer(const juce::String& paramId, float value)
+void OMsSmartNoiseAudioProcessor::updateParameterFromEngineer(const juce::String& paramId, float value)
 {
     if (auto* p = apvts.getParameter(paramId))
     {
         const float norm = p->convertTo0to1(value);
-        if (std::abs(p->getValue() - norm) > 0.0008f)
+        if (std::abs(p->getValue() - norm) > 0.0015f)
             p->setValueNotifyingHost(norm);
     }
 }
 
-void SlateSmartNoiseAudioProcessor::processBlock(juce::AudioBuffer<float>& buffer, juce::MidiBuffer&)
+void OMsSmartNoiseAudioProcessor::processBlock(juce::AudioBuffer<float>& buffer, juce::MidiBuffer&)
 {
     juce::ScopedNoDenormals noDenormals;
     const int nCh = buffer.getNumChannels();
@@ -89,7 +91,9 @@ void SlateSmartNoiseAudioProcessor::processBlock(juce::AudioBuffer<float>& buffe
 
     const bool isMixHQ = (*apvts.getRawParameterValue("qualityMode") < 0.5f);
     denoiser.setQualityMode(isMixHQ);
-    setLatencySamples(denoiser.getLatencySamples());
+    const int targetLatency = denoiser.getLatencySamples();
+    if (getLatencySamples() != targetLatency)
+        setLatencySamples(targetLatency);
 
     const bool learnPressed = (*apvts.getRawParameterValue("learnNoise") > 0.5f);
     if (learnPressed && !prevLearnBtn)
@@ -171,19 +175,19 @@ void SlateSmartNoiseAudioProcessor::processBlock(juce::AudioBuffer<float>& buffe
     uiOutputPeakDb.store(juce::Decibels::gainToDecibels(outPeak, -72.0f));
 }
 
-juce::AudioProcessorEditor* SlateSmartNoiseAudioProcessor::createEditor()
+juce::AudioProcessorEditor* OMsSmartNoiseAudioProcessor::createEditor()
 {
-    return new SlateSmartNoiseAudioProcessorEditor(*this);
+    return new OMsSmartNoiseAudioProcessorEditor(*this);
 }
 
-void SlateSmartNoiseAudioProcessor::getStateInformation(juce::MemoryBlock& destData)
+void OMsSmartNoiseAudioProcessor::getStateInformation(juce::MemoryBlock& destData)
 {
     auto state = apvts.copyState();
     std::unique_ptr<juce::XmlElement> xml(state.createXml());
     copyXmlToBinary(*xml, destData);
 }
 
-void SlateSmartNoiseAudioProcessor::setStateInformation(const void* data, int sizeInBytes)
+void OMsSmartNoiseAudioProcessor::setStateInformation(const void* data, int sizeInBytes)
 {
     std::unique_ptr<juce::XmlElement> xmlState(getXmlFromBinary(data, sizeInBytes));
     if (xmlState && xmlState->hasTagName(apvts.state.getType()))
@@ -192,5 +196,5 @@ void SlateSmartNoiseAudioProcessor::setStateInformation(const void* data, int si
 
 juce::AudioProcessor* JUCE_CALLTYPE createPluginFilter()
 {
-    return new SlateSmartNoiseAudioProcessor();
+    return new OMsSmartNoiseAudioProcessor();
 }
